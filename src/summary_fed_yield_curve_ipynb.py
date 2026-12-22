@@ -35,11 +35,11 @@ warnings.filterwarnings("ignore")
 # %% [markdown]
 # ## Data Overview
 #
-# This pipeline estimates the Federal Reserve's Treasury yield curve with the
-# Gurkaynak, Sack, and Wright (2007) / Svensson model and writes three parquet
-# files to `_data/`, each documented below:
-# - `fed_yield_curve_all.parquet` — the full fitted output (parameters, zero-coupon,
-#   par, and forward series)
+# This pipeline downloads the Treasury yield curve that Federal Reserve staff estimate
+# with the method of Gurkaynak, Sack, and Wright (2007), and writes three parquet files
+# to `_data/`, each documented below. It estimates nothing itself.
+# - `fed_yield_curve_all.parquet` — everything the Fed publishes (parameters,
+#   zero-coupon, par, and forward series)
 # - `fed_yield_curve.parquet` — the 1-30 year zero-coupon yields in wide format
 # - `ftsfr_treas_yield_curve_zero_coupon.parquet` — the zero-coupon yields reshaped
 #   into the standardized FTSFR long format (drives the analysis below)
@@ -54,20 +54,24 @@ warnings.filterwarnings("ignore")
 #   curve: 1961 to the present." *Journal of Monetary Economics* 54.8 (2007): 2291-2304.
 
 # %% [markdown]
-# ### Full Fitted Output (`fed_yield_curve_all.parquet`)
+# ### Everything Published (`fed_yield_curve_all.parquet`)
 #
 # Every series published in `feds200628.csv`: the fitted Svensson parameters plus
-# the zero-coupon, par, and forward-rate curves. Indexed by observation date.
+# the zero-coupon, par, and forward-rate curves. Indexed by observation date. The
+# compounding conventions are those of the paper's Table 1.
 #
 # | Column(s) | Description |
 # |-----------|-------------|
 # | Date (index) | Observation date (daily) |
-# | BETA0-BETA3 | Fitted Svensson (1994) yield-curve parameters |
-# | TAU1, TAU2 | Fitted Svensson decay / scale parameters |
+# | BETA0-BETA3 | Fitted Svensson (1994) parameters (percent). BETA3 is 0 before 1980 |
+# | TAU1, TAU2 | Fitted Svensson decay / scale parameters (years). TAU2 is -999.99 before 1980 |
 # | SVENY01-SVENY30 | Continuously-compounded zero-coupon yields, 1-30yr (percent) |
-# | SVENPY01-SVENPY30 | Par yields, 1-30yr (percent) |
-# | SVENF01-SVENF30 | Instantaneous forward rates, 1-30yr ahead (percent) |
-# | SVEN1F01, SVEN1F04, SVEN1F09 | One-year forward rate beginning 1, 4, and 9 years ahead (percent) |
+# | SVENPY01-SVENPY30 | Coupon-equivalent (semiannual) par yields, 1-30yr (percent) |
+# | SVENF01-SVENF30 | Continuously-compounded instantaneous forward rates, 1-30yr ahead (percent) |
+# | SVEN1F01, SVEN1F04, SVEN1F09 | Coupon-equivalent one-year par forward rate beginning 1, 4, and 9 years ahead (percent) |
+#
+# Before 1980 the curve is Nelson-Siegel, which is Svensson without the BETA3 term, so
+# TAU2 has no meaning there: -999.99 is a code, not a value.
 
 # %%
 df_all = pd.read_parquet(DATA_DIR / "fed_yield_curve_all.parquet")
@@ -106,7 +110,7 @@ display(df_zc)
 # |----------|-------------|
 # | unique_id | Tenor / maturity label (e.g. `SVENY10` = 10-year zero-coupon yield) |
 # | ds | Observation date (daily) |
-# | y | Zero-coupon Treasury yield (percent) |
+# | y | Zero-coupon Treasury yield (percent, continuously compounded) |
 
 # %%
 df = pd.read_parquet(DATA_DIR / "ftsfr_treas_yield_curve_zero_coupon.parquet")
@@ -124,6 +128,11 @@ print(f"Tenors: {df_wide.columns.tolist()}")
 
 # %% [markdown]
 # ## Summary Statistics
+#
+# Longer maturities start later: 1-7 years on June 14, 1961, 8-10 on August 16, 1971,
+# 11-15 on November 15, 1971, 16-20 on July 2, 1981, and 21-30 on November 25, 1985.
+# The rows below therefore cover different periods, and their means are not a term
+# structure.
 
 # %%
 # Summary statistics for each tenor
@@ -143,8 +152,8 @@ print(df_wide.isnull().sum())
 # ## GSW Paper Comparisons
 
 # %% [markdown]
-# For reference, we compare the estimated Federal Reserve Treasury yield curve with
-# the results reported in the Gurkaynak, Sack, and Wright (2007) paper.
+# For reference, we compare the yield curve published by the Federal Reserve with the
+# results reported in the Gurkaynak, Sack, and Wright (2007) paper.
 #
 # Figures 4 and 5 use only the published Fed data and are reproduced below. Figures
 # 1, 2, and 6 additionally require CRSP Treasury data from WRDS and are reproduced
@@ -204,7 +213,7 @@ plt.show()
 #   + \beta_3 \left(\frac{1 - e^{-n/\tau_2}}{n/\tau_2} - e^{-n/\tau_2}\right)$$
 #
 # Plotting the four terms separately decomposes the curve. As a check, summing them
-# reproduces the published `SVENY` yields exactly (to numerical precision).
+# reproduces the published `SVENY` yields up to their rounding (4 decimals).
 
 # %%
 # Reproduce GSW Figure 5: decompose the fitted yield curve into its Svensson terms
@@ -263,9 +272,9 @@ maturities = [int(col.replace("SVENY", "")) for col in latest_curve.index]
 
 fig, ax = plt.subplots(figsize=(10, 6))
 ax.plot(maturities, latest_curve.values, "b-o", linewidth=2, markersize=6)
-ax.set_title(f'Treasury Yield Curve as of {latest_date.strftime("%Y-%m-%d")}', fontsize=14)
+ax.set_title(f'Treasury Zero-Coupon Yield Curve as of {latest_date.strftime("%Y-%m-%d")}', fontsize=14)
 ax.set_xlabel("Maturity (Years)")
-ax.set_ylabel("Yield (%)")
+ax.set_ylabel("Yield (%, continuously compounded)")
 ax.grid(True, alpha=0.3)
 ax.set_xticks(range(0, 31, 5))
 plt.tight_layout()
@@ -286,9 +295,9 @@ for tenor in available_tenors:
     label = tenor.replace("SVENY", "") + "Y"
     ax.plot(df_wide.index, df_wide[tenor], label=label, linewidth=0.8)
 
-ax.set_title("Historical Treasury Yields by Maturity", fontsize=14)
+ax.set_title("Historical Treasury Zero-Coupon Yields by Maturity", fontsize=14)
 ax.set_xlabel("Date")
-ax.set_ylabel("Yield (%)")
+ax.set_ylabel("Yield (%, continuously compounded)")
 ax.legend(loc="upper right")
 ax.grid(True, alpha=0.3)
 plt.tight_layout()
@@ -356,9 +365,10 @@ plt.show()
 # %% [markdown]
 # ## Summary
 #
-# This dataset provides daily zero-coupon Treasury yields estimated using the
-# Gurkaynak, Sack, and Wright (2007) model. The yields cover maturities from 1 to 30
-# years and are widely used in fixed income research and practice.
+# This dataset provides daily, continuously compounded zero-coupon Treasury yields,
+# estimated by Federal Reserve staff with the method of Gurkaynak, Sack, and Wright
+# (2007). The yields cover maturities from 1 to 30 years (up to 7 years in 1961, all 30
+# from November 25, 1985) and are widely used in fixed income research and practice.
 #
 # Key applications:
 #

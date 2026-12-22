@@ -11,8 +11,8 @@ pages = "2291-2304"
 description = "The paper estimates the U.S. Treasury yield curve using a parametric model, providing daily zero-coupon yields from 1961 to the present."
 empirical_facts = [
     "The Svensson (1994) model provides a good fit to the Treasury yield curve.",
-    "Zero-coupon yields are estimated for maturities from 1 to 30 years.",
-    "The data is updated daily by the Federal Reserve.",
+    "Zero-coupon yields are estimated for maturities from 1 to 30 years (up to 7 years in 1961, 30 from November 1985).",
+    "The data are daily; the Federal Reserve generally posts them once a week.",
 ]
-data_sources = ["Federal Reserve H.15 release", "Treasury market data"]
-methodology = "Svensson (1994) parametric model fitted to off-the-run Treasury securities"
+data_sources = ["CRSP daily Treasury file (June 1961 to November 1987)", "Federal Reserve Bank of New York quotes (from December 1987)"]
+methodology = "Svensson (1994) parametric model (Nelson-Siegel before 1980) fitted to off-the-run Treasury notes and bonds"

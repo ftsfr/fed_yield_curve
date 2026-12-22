@@ -62,8 +62,10 @@ date_col = "ds"
 docs = """
 ## Treasury Zero-Coupon Yield Curve
 
-This dataset contains daily zero-coupon Treasury yields estimated using the
-Gurkaynak, Sack, and Wright (2007) model.
+Daily zero-coupon Treasury yields, in percent and continuously compounded. Federal
+Reserve staff estimate them with the method of Gurkaynak, Sack, and Wright (2007); this
+pipeline downloads them and estimates nothing. To convert to a semiannual
+(bond-equivalent) yield, use 200 * (exp(y / 200) - 1).
 
 ### Columns
 
@@ -71,11 +73,23 @@ Gurkaynak, Sack, and Wright (2007) model.
 |--------|-------------|
 | unique_id | Tenor identifier (e.g., SVENY01 = 1 year, SVENY10 = 10 years) |
 | ds | Date |
-| y | Yield (%) |
+| y | Zero-coupon yield (percent, continuously compounded) |
 
 ### Tenors
 
-Yields are available for maturities from 1 to 30 years (SVENY01 to SVENY30).
+Maturities run from 1 to 30 years (SVENY01 to SVENY30). Longer ones start later, when
+securities of that maturity were outstanding:
+
+| Maturities | First date |
+|------------|------------|
+| 1 to 7 years | 1961-06-14 |
+| 8 to 10 years | 1971-08-16 |
+| 11 to 15 years | 1971-11-15 |
+| 16 to 20 years | 1981-07-02 |
+| 21 to 30 years | 1985-11-25 |
+
+Before 1980 the curve is Nelson-Siegel (Svensson without its second hump). Days with no
+published yields, mostly holidays, are left out.
 
 ### Reference
 
@@ -100,11 +114,13 @@ publications = [
 docs = """
 ## Treasury Zero-Coupon Yield Curve
 
-Daily zero-coupon Treasury yields estimated using GSW methodology.
+Daily zero-coupon Treasury yields (percent, continuously compounded), estimated by
+Federal Reserve staff with the GSW method and downloaded from the Fed.
 
 ### Tenors
 
-SVENY01 to SVENY30 (1-year to 30-year maturities)
+SVENY01 to SVENY30 (1-year to 30-year maturities). All 30 are available from 1985-11-25;
+only 1 to 7 years go back to 1961.
 
 ### Reference
 

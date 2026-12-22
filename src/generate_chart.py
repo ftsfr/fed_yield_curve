@@ -18,14 +18,14 @@ def generate_yield_curve_chart():
 
     # Create line chart
     fig = px.line(
-        df.sort_values("ds"),
+        df.sort_values(["unique_id", "ds"]),
         x="ds",
         y="y",
         color="unique_id",
         title="Treasury Zero-Coupon Yield Curve",
         labels={
             "ds": "Date",
-            "y": "Yield (%)",
+            "y": "Yield (%, continuously compounded)",
             "unique_id": "Maturity"
         }
     )

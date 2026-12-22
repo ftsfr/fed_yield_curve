@@ -158,6 +158,8 @@ def task_tests():
             "./src/gsw_pricing.py",
             "./src/pull_fed_yield_curve.py",
             DATA_DIR / "fed_yield_curve_all.parquet",
+            DATA_DIR / "fed_yield_curve.parquet",
+            DATA_DIR / "ftsfr_treas_yield_curve_zero_coupon.parquet",
             *(
                 [
                     DATA_DIR / "CRSP_TFZ_INFO.parquet",
@@ -188,6 +190,7 @@ notebook_tasks = {
     "gsw_crsp_replication_ipynb": {
         "path": "./src/gsw_crsp_replication_ipynb.py",
         "file_dep": [
+            "./src/gsw_pricing.py",
             DATA_DIR / "fed_yield_curve_all.parquet",
             *(
                 [
