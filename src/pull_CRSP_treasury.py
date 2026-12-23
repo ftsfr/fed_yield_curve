@@ -28,7 +28,7 @@ from datetime import datetime
 
 import chartbook
 import pandas as pd
-import wrds
+from wrds_once import connection
 
 BASE_DIR = chartbook.env.get_project_root()
 DATA_DIR = BASE_DIR / "_data"
@@ -97,9 +97,8 @@ def pull_CRSP_treasury_daily(
         caldt BETWEEN '{start_date}' AND '{end_date}'
     """
 
-    db = wrds.Connection(wrds_username=wrds_username)
+    db = connection(wrds_username)
     df = db.raw_sql(query, date_cols=["caldt"])
-    db.close()
 
     # Calculate dirty price in pandas, defaulting NULL accrued interest to 0
     df["price_dirty"] = (df["tdbid"] + df["tdask"]) / 2.0 + df["tdaccint"].fillna(0)
@@ -149,9 +148,8 @@ def pull_CRSP_treasury_info(wrds_username=WRDS_USERNAME):
             iss.itype IN (1, 2)
     """
 
-    db = wrds.Connection(wrds_username=wrds_username)
+    db = connection(wrds_username)
     df = db.raw_sql(query, date_cols=["tdatdt", "tmatdt"])
-    db.close()
     return df
 
 
@@ -283,7 +281,7 @@ def pull_CRSP_treasury_consolidated(
         iss.itype IN (1, 2)
     """
 
-    db = wrds.Connection(wrds_username=wrds_username)
+    db = connection(wrds_username)
     df = db.raw_sql(query, date_cols=["caldt", "tdatdt", "tmatdt", "tfcaldt"])
     df["days_to_maturity"] = (df["tmatdt"] - df["caldt"]).dt.days
     df["tfcaldt"] = pd.to_datetime(df["tfcaldt"]).fillna(pd.Timestamp(0))
@@ -292,7 +290,6 @@ def pull_CRSP_treasury_consolidated(
     # Calculate dirty price in pandas, defaulting NULL accrued interest to 0
     df["price_dirty"] = (df["tdbid"] + df["tdask"]) / 2.0 + df["tdaccint"].fillna(0)
 
-    db.close()
     df = df.reset_index(drop=True)
     return df
 
