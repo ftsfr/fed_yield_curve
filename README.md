@@ -40,9 +40,9 @@ Figures 1, 2, and 6 from Gurkaynak, Sack, and Wright (2007) in the
 
 1. Copy `.env.example` to `.env` and set `WRDS_USERNAME` to your WRDS username
    (store your password in `~/.pgpass`, or let the `wrds` package prompt for it).
-2. Rerun `doit`.
+2. Rerun `uv run doit`.
 
-Without a WRDS username, `doit` still completes: the `pull:crsp_treasury` task
+Without a WRDS username, `uv run doit` still completes: the `pull:crsp_treasury` task
 prints a note instead of pulling, and the replication notebook is built with the
 CRSP-based figures skipped. Figures 4 and 5 of the paper need only the public
 Fed data and are always reproduced in the summary notebook.
