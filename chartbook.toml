@@ -11,22 +11,22 @@ os_compatibility = [
     "Linux",
     "MacOS",
 ]
-requires_chartbook = ">=0.6.0"
+requires_chartbook = ">=0.7.1.dev0"
 
 [scripts]
-build = "doit"
+build = "uv run doit"
 
 [notebooks.summary_fed_yield_curve_ipynb]
 name = "summary_fed_yield_curve_ipynb"
 description = "Summary statistics and visualization of Federal Reserve yield curve data"
 path = "_output/summary_fed_yield_curve_ipynb.ipynb"
-publishable = true
+publish = true
 
 [notebooks.gsw_crsp_replication_ipynb]
 name = "gsw_crsp_replication_ipynb"
 description = "Replication of GSW (2007) Figures 1, 2, and 6 using CRSP Treasury data (optional; requires WRDS_USERNAME)"
 path = "_output/gsw_crsp_replication_ipynb.ipynb"
-publishable = true
+publish = true
 
 [dataframes.ftsfr_treas_yield_curve_zero_coupon]
 name = "ftsfr_treas_yield_curve_zero_coupon"
@@ -100,7 +100,7 @@ Journal of Monetary Economics 54.8 (2007): 2291-2304.
 [charts.yield_curve_replication]
 name = "Treasury Zero-Coupon Yield Curve"
 description = "Zero-coupon Treasury yields from Federal Reserve using Gurkaynak, Sack, Wright (2007) methodology"
-dataframe = "ftsfr_treas_yield_curve_zero_coupon"
+depends_on = ["dataframe/ftsfr_treas_yield_curve_zero_coupon"]
 path = "./_output/yield_curve_replication.html"
 tags = [
     "yield_curve",

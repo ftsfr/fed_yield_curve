@@ -19,14 +19,12 @@ Journal of Monetary Economics 54.8 (2007): 2291-2304.
 
 ## Usage
 
-1. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
+   package, at the versions in `uv.lock`
 
 2. Run the pipeline:
    ```bash
-   doit
+   uv run doit
    ```
 
 3. View the generated documentation in `docs/index.html`
