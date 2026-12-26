@@ -2,6 +2,8 @@
 
 Daily zero-coupon US Treasury yields for maturities of 1 to 30 years, from June 1961 to the present, as published by Federal Reserve staff.
 
+**Replication.** The yields are the Federal Reserve's own, and the pipeline replicates Figures 4 and 5 of Gürkaynak, Sack, and Wright (2007), as well as Figures 1, 2 and 6 if you have WRDS (see the [replication notes](docs_src/replication_notes.md#how-this-relates-to-the-paper)).
+
 ## What you get
 
 | File in `_data/` | Content |
